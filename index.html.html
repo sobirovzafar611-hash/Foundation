@@ -1,0 +1,471 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{font-family:var(--font-sans);max-width:380px;margin:0 auto}
+.screen{display:none}
+.screen.active{display:block}
+.topbar{background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding:1rem 1.25rem}
+.topbar-row{display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:17px;font-weight:500;color:var(--color-text-primary)}
+.topbar p{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.tabs{display:flex;margin-top:0.75rem}
+.tab{flex:1;padding:8px 4px;font-size:12px;background:none;border:none;border-bottom:2px solid transparent;color:var(--color-text-secondary);cursor:pointer;text-align:center}
+.tab.active{color:#534AB7;border-bottom-color:#534AB7;font-weight:500}
+.body{padding:1rem 1.25rem}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1.25rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.75rem 1rem}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:3px}
+.stat-value{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.sec-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase;margin-bottom:0.6rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between}
+.badge{font-size:12px;font-weight:500;padding:3px 9px;border-radius:var(--border-radius-md)}
+.badge-a{background:#EAF3DE;color:#3B6D11}
+.badge-b{background:#E6F1FB;color:#185FA5}
+.badge-c{background:#FAEEDA;color:#854F0B}
+.badge-d{background:#FCEBEB;color:#A32D2D}
+.badge-paid{background:#EAF3DE;color:#3B6D11}
+.badge-unpaid{background:#FCEBEB;color:#A32D2D}
+.badge-pending{background:#FAEEDA;color:#854F0B}
+.pbar-bg{height:4px;background:var(--color-background-secondary);border-radius:4px;margin-top:7px}
+.pbar{height:4px;border-radius:4px;background:#534AB7}
+.hw-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer}
+.hw-item:last-child{border-bottom:none}
+.hw-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hw-check.done{background:#534AB7;border-color:#534AB7}
+.hw-info{flex:1}
+.hw-title{font-size:13px;color:var(--color-text-primary)}
+.hw-title.done{text-decoration:line-through;color:var(--color-text-secondary)}
+.hw-due{font-size:11px;color:var(--color-text-secondary)}
+.hw-status{font-size:11px;font-weight:500}
+.done-txt{color:#3B6D11}
+.pending-txt{color:#854F0B}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.av-p{background:#EEEDFE;color:#3C3489}
+.av-t{background:#E1F5EE;color:#085041}
+.av-c{background:#FAECE7;color:#993C1D}
+.av-b{background:#E6F1FB;color:#185FA5}
+.av-g{background:#EAF3DE;color:#3B6D11}
+.name-block .name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.name-block .sub{font-size:11px;color:var(--color-text-secondary)}
+.you-pill{font-size:10px;background:#EEEDFE;color:#534AB7;padding:1px 6px;border-radius:10px;margin-left:5px}
+.chart-wrap{display:flex;align-items:flex-end;gap:6px;height:80px;margin:0.5rem 0 0.25rem}
+.bar-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:3px}
+.bar{width:100%;border-radius:3px 3px 0 0;background:#534AB7;min-height:4px}
+.bar-label{font-size:10px;color:var(--color-text-secondary)}
+.bar-val{font-size:10px;color:var(--color-text-primary);font-weight:500}
+.login-wrap{padding:2rem 1.25rem}
+.login-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem}
+.login-logo{width:44px;height:44px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.login-title{font-size:17px;font-weight:500;text-align:center;color:var(--color-text-primary);margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--color-text-secondary);text-align:center;margin-bottom:1.25rem}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:5px}
+.field input,select{width:100%;padding:8px 10px;font-size:14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.login-btn{width:100%;padding:10px;background:#534AB7;color:#EEEDFE;border:none;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;margin-top:4px}
+.login-btn:hover{background:#3C3489}
+.role-row{display:flex;gap:8px;margin-bottom:1.25rem}
+.role-btn{flex:1;padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:none;font-size:13px;color:var(--color-text-secondary);cursor:pointer;text-align:center}
+.role-btn.active{border-color:#534AB7;color:#534AB7;background:#EEEDFE}
+.locked-wrap{padding:2rem 1.25rem;text-align:center}
+.lock-icon{width:56px;height:56px;border-radius:50%;background:#FCEBEB;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.lock-title{font-size:17px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px}
+.lock-sub{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:1.5rem}
+.pay-btn{width:100%;padding:11px;background:#534AB7;color:#EEEDFE;border:none;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer}
+.pay-card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;text-align:left}
+.pay-amount{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.pay-desc{font-size:12px;color:var(--color-text-secondary);margin-top:3px}
+.announce-item{padding:0.75rem 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.announce-item:last-child{border-bottom:none}
+.announce-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.announce-body{font-size:12px;color:var(--color-text-secondary);margin-top:3px;line-height:1.5}
+.announce-date{font-size:11px;color:var(--color-text-tertiary);margin-top:4px}
+.att-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.att-row:last-child{border-bottom:none}
+.att-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.present{background:#639922}
+.absent{background:#E24B4A}
+.late{background:#EF9F27}
+.att-date{font-size:13px;color:var(--color-text-primary);flex:1}
+.att-status{font-size:12px}
+.present-t{color:#3B6D11}
+.absent-t{color:#A32D2D}
+.late-t{color:#854F0B}
+.teacher-student-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer}
+.teacher-student-row:last-child{border-bottom:none}
+.ts-info{flex:1}
+.ts-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.ts-sub{font-size:11px;color:var(--color-text-secondary)}
+.add-btn{width:100%;padding:9px;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);background:none;color:var(--color-text-secondary);font-size:13px;cursor:pointer;margin-top:8px}
+.back-btn{background:none;border:none;color:#534AB7;font-size:13px;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px}
+.section-gap{margin-bottom:1.25rem}
+.nav-bottom{display:flex;border-top:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.nav-item{flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:10px}
+.nav-item.active{color:#534AB7}
+.nav-item i{font-size:20px}
+</style>
+
+<h2 class="sr-only">English school platform — student, parent and teacher portal with payment gate</h2>
+<div class="app">
+
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo"><i class="ti ti-school" style="font-size:22px;color:#534AB7" aria-hidden="true"></i></div>
+      <div class="login-title">EduEnglish</div>
+      <div class="login-sub">Sign in to your account</div>
+      <div class="role-row">
+        <button class="role-btn active" onclick="setRole('student',this)"><i class="ti ti-user" style="font-size:14px;vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>Student</button>
+        <button class="role-btn" onclick="setRole('parent',this)"><i class="ti ti-heart" style="font-size:14px;vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>Parent</button>
+        <button class="role-btn" onclick="setRole('teacher',this)"><i class="ti ti-chalkboard" style="font-size:14px;vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>Teacher</button>
+      </div>
+      <div class="field"><label>Username</label><input type="text" placeholder="Enter your username" id="login-user"></div>
+      <div class="field"><label>Password</label><input type="password" placeholder="Enter your password" id="login-pass"></div>
+      <button class="login-btn" onclick="doLogin()">Sign in</button>
+      <p style="font-size:11px;color:var(--color-text-tertiary);text-align:center;margin-top:10px">Demo: student / parent / teacher (any password)</p>
+    </div>
+  </div>
+</div>
+
+<div id="screen-locked" class="screen">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div><div style="font-size:17px;font-weight:500;color:var(--color-text-primary)">EduEnglish</div></div>
+      <button style="background:none;border:none;font-size:13px;color:#534AB7;cursor:pointer" onclick="goLogin()">Sign out</button>
+    </div>
+  </div>
+  <div class="locked-wrap">
+    <div class="lock-icon"><i class="ti ti-lock" style="font-size:24px;color:#A32D2D" aria-hidden="true"></i></div>
+    <div class="lock-title">Payment required</div>
+    <div class="lock-sub">Your access for this term is locked. Please complete payment to unlock all features for your student.</div>
+    <div class="pay-card">
+      <div class="pay-amount">$120</div>
+      <div class="pay-desc">Spring term 2026 — English course</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--color-text-secondary)">Due: <span style="color:#A32D2D;font-weight:500">June 5, 2026</span></div>
+    </div>
+    <button class="pay-btn" onclick="simulatePay()"><i class="ti ti-credit-card" style="font-size:15px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i>Pay now — $120</button>
+    <p style="font-size:11px;color:var(--color-text-tertiary);margin-top:10px">Click "Pay now" to simulate payment and unlock the app</p>
+  </div>
+</div>
+
+<div id="screen-student" class="screen">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="av av-p" style="width:36px;height:36px">AH</div>
+          <div><div style="font-size:15px;font-weight:500;color:var(--color-text-primary)">Ahmed H.</div><div style="font-size:11px;color:var(--color-text-secondary)">Level B2 · Group A</div></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge badge-paid">Paid</span>
+        <button style="background:none;border:none;font-size:13px;color:#534AB7;cursor:pointer" onclick="goLogin()">Out</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="sTab('s-home',this,'s')">Home</button>
+      <button class="tab" onclick="sTab('s-hw',this,'s')">Homework</button>
+      <button class="tab" onclick="sTab('s-tests',this,'s')">Tests</button>
+      <button class="tab" onclick="sTab('s-attend',this,'s')">Attendance</button>
+    </div>
+  </div>
+  <div class="body">
+    <div id="s-home" class="stab active">
+      <div class="stats-grid section-gap">
+        <div class="stat"><div class="stat-label">Avg score</div><div class="stat-value">78%</div><div class="stat-sub">+4% this week</div></div>
+        <div class="stat"><div class="stat-label">Class rank</div><div class="stat-value">#3</div><div class="stat-sub">of 20 students</div></div>
+        <div class="stat"><div class="stat-label">HW done</div><div class="stat-value">8/10</div><div class="stat-sub">2 pending</div></div>
+        <div class="stat"><div class="stat-label">Attendance</div><div class="stat-value">92%</div><div class="stat-sub">1 absent</div></div>
+      </div>
+      <div class="section-gap">
+        <div class="sec-title">Weekly progress</div>
+        <div class="card">
+          <div class="chart-wrap">
+            <div class="bar-col"><div class="bar-val">62%</div><div class="bar" style="height:50px;background:#B4B2A9"></div><div class="bar-label">W1</div></div>
+            <div class="bar-col"><div class="bar-val">70%</div><div class="bar" style="height:56px;background:#AFA9EC"></div><div class="bar-label">W2</div></div>
+            <div class="bar-col"><div class="bar-val">68%</div><div class="bar" style="height:54px;background:#AFA9EC"></div><div class="bar-label">W3</div></div>
+            <div class="bar-col"><div class="bar-val">75%</div><div class="bar" style="height:60px;background:#7F77DD"></div><div class="bar-label">W4</div></div>
+            <div class="bar-col"><div class="bar-val">82%</div><div class="bar" style="height:65px;background:#534AB7"></div><div class="bar-label">W5</div></div>
+            <div class="bar-col"><div class="bar-val">78%</div><div class="bar" style="height:62px"></div><div class="bar-label">W6</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-gap">
+        <div class="sec-title">Announcements</div>
+        <div class="card">
+          <div class="announce-item"><div class="announce-title">Mock exam next week</div><div class="announce-body">Prepare chapters 5–7. Bring your vocabulary notebook.</div><div class="announce-date">May 30, 2026</div></div>
+          <div class="announce-item"><div class="announce-title">Speaking test schedule</div><div class="announce-body">Individual speaking tests will be held June 10–12.</div><div class="announce-date">May 28, 2026</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="s-hw" class="stab" style="display:none">
+      <div class="section-gap">
+        <div class="sec-title">This week</div>
+        <div class="card">
+          <div class="hw-item" onclick="toggleHW(this)"><div class="hw-check done"><i class="ti ti-check" style="font-size:11px;color:#fff"></i></div><div class="hw-info"><div class="hw-title done">Read unit 5 — present perfect</div><div class="hw-due">Due May 29</div></div><div class="hw-status done-txt">Done</div></div>
+          <div class="hw-item" onclick="toggleHW(this)"><div class="hw-check done"><i class="ti ti-check" style="font-size:11px;color:#fff"></i></div><div class="hw-info"><div class="hw-title done">Write 10 sentences with vocab</div><div class="hw-due">Due May 30</div></div><div class="hw-status done-txt">Done</div></div>
+          <div class="hw-item" onclick="toggleHW(this)"><div class="hw-check"></div><div class="hw-info"><div class="hw-title">Listening — unit 5 audio</div><div class="hw-due">Due Jun 2</div></div><div class="hw-status pending-txt">Pending</div></div>
+          <div class="hw-item" onclick="toggleHW(this)"><div class="hw-check"></div><div class="hw-info"><div class="hw-title">Essay draft — my future career</div><div class="hw-due">Due Jun 3</div></div><div class="hw-status pending-txt">Pending</div></div>
+        </div>
+      </div>
+      <div class="section-gap">
+        <div class="sec-title">Last week</div>
+        <div class="card">
+          <div class="hw-item"><div class="hw-check done"><i class="ti ti-check" style="font-size:11px;color:#fff"></i></div><div class="hw-info"><div class="hw-title done">Grammar exercises p.44–46</div><div class="hw-due">Due May 22</div></div><div class="hw-status done-txt">Done</div></div>
+          <div class="hw-item"><div class="hw-check done"><i class="ti ti-check" style="font-size:11px;color:#fff"></i></div><div class="hw-info"><div class="hw-title done">Vocabulary flashcards — unit 4</div><div class="hw-due">Due May 23</div></div><div class="hw-status done-txt">Done</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="s-tests" class="stab" style="display:none">
+      <div class="section-gap">
+        <div class="sec-title">Grade breakdown</div>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <div style="text-align:center;padding:8px"><div style="font-size:11px;color:var(--color-text-secondary)">Grammar</div><div style="font-size:18px;font-weight:500;color:#3C3489">82%</div></div>
+            <div style="text-align:center;padding:8px"><div style="font-size:11px;color:var(--color-text-secondary)">Vocabulary</div><div style="font-size:18px;font-weight:500;color:#3B6D11">91%</div></div>
+            <div style="text-align:center;padding:8px"><div style="font-size:11px;color:var(--color-text-secondary)">Reading</div><div style="font-size:18px;font-weight:500;color:#185FA5">75%</div></div>
+            <div style="text-align:center;padding:8px"><div style="font-size:11px;color:var(--color-text-secondary)">Writing</div><div style="font-size:18px;font-weight:500;color:#854F0B">68%</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-gap">
+        <div class="sec-title">All results</div>
+        <div class="card">
+          <div style="padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Vocabulary quiz</div><div style="font-size:11px;color:var(--color-text-secondary)">May 21</div></div><span class="badge badge-a">91%</span></div><div class="pbar-bg"><div class="pbar" style="width:91%;background:#639922"></div></div></div>
+          <div style="padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Grammar test</div><div style="font-size:11px;color:var(--color-text-secondary)">May 28</div></div><span class="badge badge-b">82%</span></div><div class="pbar-bg"><div class="pbar" style="width:82%"></div></div></div>
+          <div style="padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Reading comp.</div><div style="font-size:11px;color:var(--color-text-secondary)">May 14</div></div><span class="badge badge-b">75%</span></div><div class="pbar-bg"><div class="pbar" style="width:75%"></div></div></div>
+          <div style="padding:8px 0"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Writing task</div><div style="font-size:11px;color:var(--color-text-secondary)">May 7</div></div><span class="badge badge-c">68%</span></div><div class="pbar-bg"><div class="pbar" style="width:68%;background:#EF9F27"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="s-attend" class="stab" style="display:none">
+      <div class="section-gap">
+        <div class="sec-title">This month</div>
+        <div class="card">
+          <div class="att-row"><div class="att-dot present"></div><div class="att-date">Mon, May 27</div><div class="att-status present-t">Present</div></div>
+          <div class="att-row"><div class="att-dot present"></div><div class="att-date">Wed, May 22</div><div class="att-status present-t">Present</div></div>
+          <div class="att-row"><div class="att-dot absent"></div><div class="att-date">Mon, May 20</div><div class="att-status absent-t">Absent</div></div>
+          <div class="att-row"><div class="att-dot present"></div><div class="att-date">Wed, May 15</div><div class="att-status present-t">Present</div></div>
+          <div class="att-row"><div class="att-dot late"></div><div class="att-date">Mon, May 13</div><div class="att-status late-t">Late</div></div>
+          <div class="att-row"><div class="att-dot present"></div><div class="att-date">Wed, May 8</div><div class="att-status present-t">Present</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-parent" class="screen">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div><div style="font-size:15px;font-weight:500;color:var(--color-text-primary)">Parent portal</div><div style="font-size:11px;color:var(--color-text-secondary)">Viewing: Ahmed H.</div></div>
+      <div style="display:flex;gap:8px;align-items:center"><span class="badge badge-paid">Paid</span><button style="background:none;border:none;font-size:13px;color:#534AB7;cursor:pointer" onclick="goLogin()">Out</button></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="sTab('p-overview',this,'p')">Overview</button>
+      <button class="tab" onclick="sTab('p-hw',this,'p')">Homework</button>
+      <button class="tab" onclick="sTab('p-scores',this,'p')">Scores</button>
+      <button class="tab" onclick="sTab('p-payment',this,'p')">Payment</button>
+    </div>
+  </div>
+  <div class="body">
+    <div id="p-overview" class="ptab active">
+      <div class="stats-grid section-gap">
+        <div class="stat"><div class="stat-label">Avg score</div><div class="stat-value">78%</div><div class="stat-sub">Improving</div></div>
+        <div class="stat"><div class="stat-label">HW rate</div><div class="stat-value">80%</div><div class="stat-sub">8 of 10 done</div></div>
+        <div class="stat"><div class="stat-label">Attendance</div><div class="stat-value">92%</div><div class="stat-sub">1 absence</div></div>
+        <div class="stat"><div class="stat-label">Rank</div><div class="stat-value">#3</div><div class="stat-sub">of 20</div></div>
+      </div>
+      <div class="section-gap">
+        <div class="sec-title">Weekly progress</div>
+        <div class="card">
+          <div class="chart-wrap">
+            <div class="bar-col"><div class="bar-val">62%</div><div class="bar" style="height:50px;background:#B4B2A9"></div><div class="bar-label">W1</div></div>
+            <div class="bar-col"><div class="bar-val">70%</div><div class="bar" style="height:56px;background:#AFA9EC"></div><div class="bar-label">W2</div></div>
+            <div class="bar-col"><div class="bar-val">68%</div><div class="bar" style="height:54px;background:#AFA9EC"></div><div class="bar-label">W3</div></div>
+            <div class="bar-col"><div class="bar-val">75%</div><div class="bar" style="height:60px;background:#7F77DD"></div><div class="bar-label">W4</div></div>
+            <div class="bar-col"><div class="bar-val">82%</div><div class="bar" style="height:65px;background:#534AB7"></div><div class="bar-label">W5</div></div>
+            <div class="bar-col"><div class="bar-val">78%</div><div class="bar" style="height:62px"></div><div class="bar-label">W6</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-gap">
+        <div class="sec-title">Teacher note</div>
+        <div class="card"><p style="font-size:13px;color:var(--color-text-primary);line-height:1.6">Ahmed is making good progress overall. Writing skills need more practice. Encourage him to complete homework on time.</p><p style="font-size:11px;color:var(--color-text-secondary);margin-top:6px">— Ms. Nilufar, May 28</p></div>
+      </div>
+    </div>
+    <div id="p-hw" class="ptab" style="display:none">
+      <div class="section-gap">
+        <div class="sec-title">Homework status</div>
+        <div class="card">
+          <div class="hw-item"><div class="hw-check done"><i class="ti ti-check" style="font-size:11px;color:#fff"></i></div><div class="hw-info"><div class="hw-title done">Read unit 5 — present perfect</div><div class="hw-due">Due May 29</div></div><div class="hw-status done-txt">Done</div></div>
+          <div class="hw-item"><div class="hw-check done"><i class="ti ti-check" style="font-size:11px;color:#fff"></i></div><div class="hw-info"><div class="hw-title done">Write 10 sentences with vocab</div><div class="hw-due">Due May 30</div></div><div class="hw-status done-txt">Done</div></div>
+          <div class="hw-item"><div class="hw-check"></div><div class="hw-info"><div class="hw-title">Listening — unit 5 audio</div><div class="hw-due">Due Jun 2</div></div><div class="hw-status pending-txt">Pending</div></div>
+          <div class="hw-item"><div class="hw-check"></div><div class="hw-info"><div class="hw-title">Essay draft — my future career</div><div class="hw-due">Due Jun 3</div></div><div class="hw-status pending-txt">Pending</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="p-scores" class="ptab" style="display:none">
+      <div class="section-gap">
+        <div class="sec-title">Grade breakdown</div>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <div style="text-align:center;padding:8px"><div style="font-size:11px;color:var(--color-text-secondary)">Grammar</div><div style="font-size:18px;font-weight:500;color:#3C3489">82%</div></div>
+            <div style="text-align:center;padding:8px"><div style="font-size:11px;color:var(--color-text-secondary)">Vocabulary</div><div style="font-size:18px;font-weight:500;color:#3B6D11">91%</div></div>
+            <div style="text-align:center;padding:8px"><div style="font-size:11px;color:var(--color-text-secondary)">Reading</div><div style="font-size:18px;font-weight:500;color:#185FA5">75%</div></div>
+            <div style="text-align:center;padding:8px"><div style="font-size:11px;color:var(--color-text-secondary)">Writing</div><div style="font-size:18px;font-weight:500;color:#854F0B">68%</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-gap">
+        <div class="sec-title">Test history</div>
+        <div class="card">
+          <div style="padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Vocabulary quiz</div><div style="font-size:11px;color:var(--color-text-secondary)">May 21</div></div><span class="badge badge-a">91%</span></div><div class="pbar-bg"><div class="pbar" style="width:91%;background:#639922"></div></div></div>
+          <div style="padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Grammar test</div><div style="font-size:11px;color:var(--color-text-secondary)">May 28</div></div><span class="badge badge-b">82%</span></div><div class="pbar-bg"><div class="pbar" style="width:82%"></div></div></div>
+          <div style="padding:8px 0"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Reading comp.</div><div style="font-size:11px;color:var(--color-text-secondary)">May 14</div></div><span class="badge badge-b">75%</span></div><div class="pbar-bg"><div class="pbar" style="width:75%"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="p-payment" class="ptab" style="display:none">
+      <div class="section-gap">
+        <div class="sec-title">Payment history</div>
+        <div class="card">
+          <div style="padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Spring term 2026</div><div style="font-size:11px;color:var(--color-text-secondary)">Paid May 1, 2026</div></div><span class="badge badge-paid">$120</span></div></div>
+          <div style="padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Winter term 2025</div><div style="font-size:11px;color:var(--color-text-secondary)">Paid Jan 3, 2026</div></div><span class="badge badge-paid">$120</span></div></div>
+          <div style="padding:8px 0"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Autumn term 2025</div><div style="font-size:11px;color:var(--color-text-secondary)">Paid Sep 2, 2025</div></div><span class="badge badge-paid">$120</span></div></div>
+        </div>
+      </div>
+      <div class="section-gap">
+        <div class="sec-title">Next payment</div>
+        <div class="card"><div class="row"><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Summer term 2026</div><div style="font-size:11px;color:var(--color-text-secondary)">Due Sep 1, 2026</div></div><span class="badge badge-pending">$120</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-teacher" class="screen">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div><div style="font-size:15px;font-weight:500;color:var(--color-text-primary)">Teacher panel</div><div style="font-size:11px;color:var(--color-text-secondary)">Ms. Nilufar — Group A</div></div>
+      <button style="background:none;border:none;font-size:13px;color:#534AB7;cursor:pointer" onclick="goLogin()">Out</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="sTab('t-students',this,'t')">Students</button>
+      <button class="tab" onclick="sTab('t-hw',this,'t')">Homework</button>
+      <button class="tab" onclick="sTab('t-scores',this,'t')">Scores</button>
+      <button class="tab" onclick="sTab('t-payment',this,'t')">Payments</button>
+    </div>
+  </div>
+  <div class="body">
+    <div id="t-students" class="ttab active">
+      <div class="sec-title section-gap">Class overview — 5 students</div>
+      <div class="card">
+        <div class="teacher-student-row"><div class="av av-p">AH</div><div class="ts-info"><div class="ts-name">Ahmed H.<span class="you-pill">B2</span></div><div class="ts-sub">Avg 78% · HW 80% · Paid</div></div><span class="badge badge-b">82%</span></div>
+        <div class="teacher-student-row"><div class="av av-t">SR</div><div class="ts-info"><div class="ts-name">Sara R.<span class="you-pill">B2</span></div><div class="ts-sub">Avg 91% · HW 95% · Paid</div></div><span class="badge badge-a">94%</span></div>
+        <div class="teacher-student-row"><div class="av av-c">JK</div><div class="ts-info"><div class="ts-name">Jasur K.<span class="you-pill">B1</span></div><div class="ts-sub">Avg 85% · HW 90% · Paid</div></div><span class="badge badge-a">88%</span></div>
+        <div class="teacher-student-row"><div class="av av-b">NM</div><div class="ts-info"><div class="ts-name">Nilufar M.<span class="you-pill">B1</span></div><div class="ts-sub">Avg 72% · HW 70% · Paid</div></div><span class="badge badge-b">76%</span></div>
+        <div class="teacher-student-row"><div class="av av-g">DT</div><div class="ts-info"><div class="ts-name">Davron T.<span class="you-pill">A2</span></div><div class="ts-sub">Avg 65% · HW 60% · Unpaid</div></div><span class="badge badge-c">67%</span></div>
+      </div>
+      <button class="add-btn"><i class="ti ti-plus" aria-hidden="true"></i> Add student</button>
+    </div>
+    <div id="t-hw" class="ttab" style="display:none">
+      <div class="section-gap">
+        <div class="sec-title">HW completion — this week</div>
+        <div class="card">
+          <div class="teacher-student-row"><div class="av av-t">SR</div><div class="ts-info"><div class="ts-name">Sara R.</div><div class="ts-sub">4/4 tasks done</div></div><span class="badge badge-a">100%</span></div>
+          <div class="teacher-student-row"><div class="av av-c">JK</div><div class="ts-info"><div class="ts-name">Jasur K.</div><div class="ts-sub">4/4 tasks done</div></div><span class="badge badge-a">100%</span></div>
+          <div class="teacher-student-row"><div class="av av-p">AH</div><div class="ts-info"><div class="ts-name">Ahmed H.</div><div class="ts-sub">2/4 tasks done</div></div><span class="badge badge-b">50%</span></div>
+          <div class="teacher-student-row"><div class="av av-b">NM</div><div class="ts-info"><div class="ts-name">Nilufar M.</div><div class="ts-sub">2/4 tasks done</div></div><span class="badge badge-b">50%</span></div>
+          <div class="teacher-student-row"><div class="av av-g">DT</div><div class="ts-info"><div class="ts-name">Davron T.</div><div class="ts-sub">1/4 tasks done</div></div><span class="badge badge-c">25%</span></div>
+        </div>
+      </div>
+      <button class="add-btn"><i class="ti ti-plus" aria-hidden="true"></i> Assign new homework</button>
+    </div>
+    <div id="t-scores" class="ttab" style="display:none">
+      <div class="section-gap">
+        <div class="sec-title">Last test — grammar (May 28)</div>
+        <div class="card">
+          <div class="teacher-student-row"><div class="av av-t">SR</div><div class="ts-info"><div class="ts-name">Sara R.</div><div class="ts-sub">Top of class</div></div><span class="badge badge-a">96%</span></div>
+          <div class="teacher-student-row"><div class="av av-c">JK</div><div class="ts-info"><div class="ts-name">Jasur K.</div><div class="ts-sub"></div></div><span class="badge badge-a">90%</span></div>
+          <div class="teacher-student-row"><div class="av av-p">AH</div><div class="ts-info"><div class="ts-name">Ahmed H.</div><div class="ts-sub"></div></div><span class="badge badge-b">82%</span></div>
+          <div class="teacher-student-row"><div class="av av-b">NM</div><div class="ts-info"><div class="ts-name">Nilufar M.</div><div class="ts-sub"></div></div><span class="badge badge-b">74%</span></div>
+          <div class="teacher-student-row"><div class="av av-g">DT</div><div class="ts-info"><div class="ts-name">Davron T.</div><div class="ts-sub">Needs support</div></div><span class="badge badge-c">61%</span></div>
+        </div>
+      </div>
+      <button class="add-btn"><i class="ti ti-plus" aria-hidden="true"></i> Enter new test scores</button>
+    </div>
+    <div id="t-payment" class="ttab" style="display:none">
+      <div class="section-gap">
+        <div class="sec-title">Payment status — spring 2026</div>
+        <div class="card">
+          <div class="teacher-student-row"><div class="av av-t">SR</div><div class="ts-info"><div class="ts-name">Sara R.</div><div class="ts-sub">Paid May 1</div></div><span class="badge badge-paid">Paid</span></div>
+          <div class="teacher-student-row"><div class="av av-c">JK</div><div class="ts-info"><div class="ts-name">Jasur K.</div><div class="ts-sub">Paid Apr 28</div></div><span class="badge badge-paid">Paid</span></div>
+          <div class="teacher-student-row"><div class="av av-p">AH</div><div class="ts-info"><div class="ts-name">Ahmed H.</div><div class="ts-sub">Paid May 1</div></div><span class="badge badge-paid">Paid</span></div>
+          <div class="teacher-student-row"><div class="av av-b">NM</div><div class="ts-info"><div class="ts-name">Nilufar M.</div><div class="ts-sub">Paid May 3</div></div><span class="badge badge-paid">Paid</span></div>
+          <div class="teacher-student-row"><div class="av av-g">DT</div><div class="ts-info"><div class="ts-name">Davron T.</div><div class="ts-sub">Due Jun 5</div></div><span class="badge badge-unpaid">Unpaid</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var role = 'student';
+function setRole(r, btn) {
+  role = r;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function doLogin() {
+  var u = document.getElementById('login-user').value.trim().toLowerCase();
+  if (!u) u = role;
+  if (u === 'teacher') { showScreen('screen-teacher'); return; }
+  if (u === 'parent') {
+    if (role === 'parent' || u === 'parent') { showScreen('screen-locked-parent'); return; }
+  }
+  if (u === 'student' || u === 'ahmed' || role === 'student') {
+    showScreen('screen-locked'); return;
+  }
+  if (role === 'parent') { showScreen('screen-locked-parent'); return; }
+  showScreen('screen-locked');
+}
+function doLogin() {
+  var u = document.getElementById('login-user').value.trim().toLowerCase() || role;
+  if (u === 'teacher' || role === 'teacher') { showScreen('screen-teacher'); return; }
+  if (u === 'parent' || role === 'parent') {
+    showScreen('screen-locked');
+    window._afterPay = 'screen-parent';
+    return;
+  }
+  showScreen('screen-locked');
+  window._afterPay = 'screen-student';
+}
+function simulatePay() {
+  showScreen(window._afterPay || 'screen-student');
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  var s = document.getElementById(id);
+  if (s) s.classList.add('active');
+}
+function goLogin() { showScreen('screen-login'); }
+function sTab(id, btn, prefix) {
+  document.querySelectorAll('.' + prefix + 'tab').forEach(t => t.style.display = 'none');
+  var el = document.getElementById(id);
+  if (el) el.style.display = 'block';
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleHW(item) {
+  var check = item.querySelector('.hw-check');
+  var title = item.querySelector('.hw-title');
+  var status = item.querySelector('.hw-status');
+  var done = check.classList.toggle('done');
+  title.classList.toggle('done', done);
+  check.innerHTML = done ? '<i class="ti ti-check" style="font-size:11px;color:#fff"></i>' : '';
+  if (status) { status.textContent = done ? 'Done' : 'Pending'; status.className = 'hw-status ' + (done ? 'done-txt' : 'pending-txt'); }
+}
+window._afterPay = 'screen-student';
+</script>
